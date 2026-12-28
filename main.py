@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""NiKo 联网插件：不依赖任何搜索 API key。
+"""QQ机器人每日CS2资讯插件：不依赖任何搜索 API key。
 
 - `/搜 关键词`：Bing 的 RSS 输出（免 key）取前 5 条，直接拼成文字回给你 —— 不经过模型，0 token。
 - `/网页 网址`：抓一个网页，抽出正文前 1500 字 —— 也不经过模型。
@@ -11,7 +11,7 @@
 CS 资讯默认从 B站 UP「每日CS2」(mid 494669258) 当天视频里提取文案（官方字幕，没有就
 ffmpeg 截帧 + Windows OCR 读底部烧录字幕），再用 DeepSeek 总结成条目；抓不到才回退
 esportsinsider / esports.net 的 RSS。HLTV、Dot Esports、Dexerto 这些都 403，别再试了。
-同步结果落在 plugin_data/astrbot_plugin_niko_web/cs_news.json。
+同步结果落在 plugin_data/astrbot_plugin_dailycs2_news/cs_news.json。
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ UA = (
     "(KHTML, like Gecko) Chrome/122.0 Safari/537.36"
 )
 
-PLUGIN_NAME = "astrbot_plugin_niko_web"
+PLUGIN_NAME = "astrbot_plugin_dailycs2_news"
 NEWS_FILE = "cs_news.json"
 NEWS_FRESH_SECONDS = 6 * 3600  # 超过 6 小时就当旧了，`/资讯` 会自动重抓
 
@@ -286,10 +286,10 @@ def fetch_cs_news(
                 ][:limit], meta
             if target_date is not None:
                 return [], meta
-            logger.info(f"[niko_web] dailycs2 无产出（{meta.get('error') or 'empty'}），回退 RSS")
+            logger.info(f"[dailycs2_news] dailycs2 无产出（{meta.get('error') or 'empty'}），回退 RSS")
         except Exception as exc:  # noqa: BLE001
             meta["error"] = str(exc)
-            logger.warning(f"[niko_web] dailycs2 failed: {exc}，回退 RSS")
+            logger.warning(f"[dailycs2_news] dailycs2 failed: {exc}，回退 RSS")
 
     if target_date is not None:
         return [], meta
@@ -301,7 +301,7 @@ def fetch_cs_news(
             pool.extend(_read_rss(name, url))
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{name}: {exc}")
-            logger.warning(f"[niko_web] news source {name} failed: {exc}")
+            logger.warning(f"[dailycs2_news] news source {name} failed: {exc}")
 
     cs_items = [it for it in pool if _is_cs_related(it.title, it.summary)]
     if len(cs_items) < 3:
@@ -310,7 +310,7 @@ def fetch_cs_news(
                 cs_items.extend(_news_from_bing(query))
             except Exception as exc:  # noqa: BLE001
                 errors.append(f"bing:{query}: {exc}")
-                logger.warning(f"[niko_web] news fallback {query} failed: {exc}")
+                logger.warning(f"[dailycs2_news] news fallback {query} failed: {exc}")
 
     seen: set[str] = set()
     uniq: list[NewsItem] = []
@@ -323,7 +323,7 @@ def fetch_cs_news(
         if len(uniq) >= limit:
             break
     if errors:
-        logger.info(f"[niko_web] news sync errors: {errors[:3]}")
+        logger.info(f"[dailycs2_news] news sync errors: {errors[:3]}")
     meta["source"] = meta["source"] or "rss"
     return uniq, meta
 
@@ -354,7 +354,7 @@ class NikoWeb(Star):
         self._task: asyncio.Task | None = None
         hour, minute = self._sync_time()
         logger.info(
-            f"[niko_web] config: sync={hour:02d}:{minute:02d} "
+            f"[dailycs2_news] config: sync={hour:02d}:{minute:02d} "
             f"push_targets={self._push_targets() or 'none'}"
         )
         try:
@@ -421,7 +421,7 @@ class NikoWeb(Star):
         except FileNotFoundError:
             return {}
         except Exception as exc:  # noqa: BLE001
-            logger.warning(f"[niko_web] read news cache failed: {exc}")
+            logger.warning(f"[dailycs2_news] read news cache failed: {exc}")
         return {}
 
     def _load_news(self) -> dict:
@@ -459,7 +459,7 @@ class NikoWeb(Star):
             with open(path or self._news_path(), "w", encoding="utf-8") as fh:
                 json.dump(payload, fh, ensure_ascii=False, indent=1)
         except Exception as exc:  # noqa: BLE001
-            logger.warning(f"[niko_web] write news cache failed: {exc}")
+            logger.warning(f"[dailycs2_news] write news cache failed: {exc}")
         return payload
 
     async def _sync_news(self, limit: int = 10, target_date: date | None = None) -> dict:
@@ -469,10 +469,10 @@ class NikoWeb(Star):
                     fetch_cs_news, limit, dict(self.config), target_date
                 )
             except Exception as exc:  # noqa: BLE001
-                logger.warning(f"[niko_web] news sync crashed: {exc}")
+                logger.warning(f"[dailycs2_news] news sync crashed: {exc}")
                 return self._load_news()
             logger.info(
-                f"[niko_web] news synced: {len(items)} items source={meta.get('source')} "
+                f"[dailycs2_news] news synced: {len(items)} items source={meta.get('source')} "
                 f"today={meta.get('today')} date={meta.get('date')} "
                 f"videos={meta.get('videos')} err={meta.get('error')}"
             )
@@ -544,7 +544,7 @@ class NikoWeb(Star):
                 payload = await self._sync_news()
                 await self._push_news(payload)
         except Exception as exc:  # noqa: BLE001
-            logger.warning(f"[niko_web] startup news sync failed: {exc}")
+            logger.warning(f"[dailycs2_news] startup news sync failed: {exc}")
         while True:
             hour, minute = self._sync_time()
             now = datetime.now()
@@ -553,7 +553,7 @@ class NikoWeb(Star):
                 target += timedelta(days=1)
             wait = (target - now).total_seconds()
             logger.info(
-                f"[niko_web] next CS news sync at {target.strftime('%m-%d %H:%M')} "
+                f"[dailycs2_news] next CS news sync at {target.strftime('%m-%d %H:%M')} "
                 f"({wait / 3600:.1f}h later)"
             )
             try:
@@ -570,7 +570,7 @@ class NikoWeb(Star):
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001
-                logger.warning(f"[niko_web] daily sync loop error: {exc}")
+                logger.warning(f"[dailycs2_news] daily sync loop error: {exc}")
                 await asyncio.sleep(300)
 
     def _push_targets(self) -> list[str]:
@@ -617,9 +617,9 @@ class NikoWeb(Star):
             )
             try:
                 await self.context.send_message(umo, MessageChain([Plain(text=text)]))
-                logger.info(f"[niko_web] news pushed to {umo}")
+                logger.info(f"[dailycs2_news] news pushed to {umo}")
             except Exception as exc:  # noqa: BLE001
-                logger.warning(f"[niko_web] push to {umo} failed: {exc}")
+                logger.warning(f"[dailycs2_news] push to {umo} failed: {exc}")
 
     async def terminate(self) -> None:
         if self._task is not None:
@@ -654,11 +654,11 @@ class NikoWeb(Star):
         try:
             hits = await asyncio.to_thread(search_bing_rss, query)
         except (urllib.error.URLError, TimeoutError, ET.ParseError, OSError) as exc:
-            logger.warning(f"[niko_web] search failed: {exc}")
+            logger.warning(f"[dailycs2_news] search failed: {exc}")
             yield event.plain_result("没连上。网线又抽风了，等会儿再试。")
             return
         except Exception as exc:  # noqa: BLE001
-            logger.warning(f"[niko_web] search crashed: {exc}")
+            logger.warning(f"[dailycs2_news] search crashed: {exc}")
             yield event.plain_result("搜出错了……不是我技术不行，是网的问题。")
             return
 
@@ -682,7 +682,7 @@ class NikoWeb(Star):
         try:
             text = await asyncio.to_thread(fetch_page_text, url)
         except Exception as exc:  # noqa: BLE001
-            logger.warning(f"[niko_web] page failed: {exc}")
+            logger.warning(f"[dailycs2_news] page failed: {exc}")
             yield event.plain_result("这个页面打不开，换一个。")
             return
         if not text:
