@@ -48,30 +48,9 @@ _COOKIE_OVERRIDE = ""
 
 
 def _load_bili_cookies() -> str:
-    """B站 Cookie：优先用配置里的 bili_cookie，没配就读 B 站插件（astrbot_plugin_bilibili_ai_bot）的配置。"""
-    if _COOKIE_OVERRIDE:
-        return _COOKIE_OVERRIDE
-    path = os.path.join(
-        os.path.expanduser("~"), ".astrbot", "data", "config",
-        "astrbot_plugin_bilibili_ai_bot_config.json",
-    )
-    try:
-        with open(path, encoding="utf-8-sig") as fh:
-            cfg = json.load(fh)
-    except Exception:  # noqa: BLE001
-        cfg = {}
-    parts = []
-    if cfg.get("SESSDATA"):
-        parts.append("SESSDATA=" + str(cfg["SESSDATA"]))
-    if cfg.get("BILI_JCT"):
-        parts.append("bili_jct=" + str(cfg["BILI_JCT"]))
-    if cfg.get("DEDE_USER_ID"):
-        parts.append("DedeUserID=" + str(cfg["DEDE_USER_ID"]))
-    if cfg.get("BUVID3"):
-        parts.append("buvid3=" + str(cfg["BUVID3"]))
-    if cfg.get("BUVID4"):
-        parts.append("buvid4=" + str(cfg["BUVID4"]))
-    return "; ".join(parts)
+    """B 站 Cookie：只使用本插件配置项 bili_cookie（留空则匿名访问），
+    不读取其它插件或 AstrBot 全局配置里的凭据。"""
+    return _COOKIE_OVERRIDE
 
 
 def _headers() -> dict:
@@ -484,9 +463,23 @@ def video_script_text(bvid: str, conf: dict | None = None) -> tuple[str, dict]:
 # ----------------------------------------------------------------------
 # 大模型总结
 # ----------------------------------------------------------------------
-def _deepseek_key(conf_key: str = "") -> str:
+def _deepseek_key(conf_key: str = "", api_base: str = "") -> str:
+    """总结用的 key。
+
+    1) 只使用本插件显式配置的 summary_api_key；
+    2) 留空时才从 AstrBot 全局 cmd_config.json 的 provider_sources 里
+       精确挑选「DeepSeek 官方」供应商（provider 含 deepseek、api_base 主机
+       为 api.deepseek.com），且仅当总结请求本身也发往 api.deepseek.com 时复用；
+    3) 绝不把其它供应商（OpenAI / Anthropic 等）的密钥发给任何地方。
+    """
     if conf_key:
         return conf_key
+    try:
+        host = (urllib.parse.urlparse(api_base or DEFAULT_API_BASE).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        host = ""
+    if host != "api.deepseek.com" and not host.endswith(".deepseek.com"):
+        return ""
     path = os.path.join(os.path.expanduser("~"), ".astrbot", "data", "cmd_config.json")
     try:
         with open(path, encoding="utf-8-sig") as fh:
@@ -495,6 +488,18 @@ def _deepseek_key(conf_key: str = "") -> str:
         return ""
     for src in (cfg.get("provider_sources") or []):
         if not isinstance(src, dict):
+            continue
+        if src.get("enable") is False:
+            continue
+        provider = str(src.get("provider") or "").strip().lower()
+        src_base = str(src.get("api_base") or "").strip()
+        try:
+            src_host = (urllib.parse.urlparse(src_base).hostname or "").lower()
+        except Exception:  # noqa: BLE001
+            src_host = ""
+        if "deepseek" not in provider and src_host != "api.deepseek.com":
+            continue
+        if src_host and not src_host.endswith("deepseek.com"):
             continue
         keys = src.get("key") or []
         if isinstance(keys, str):
@@ -575,8 +580,8 @@ def collect_dailycs2_news(
     max_videos = max(1, int(conf.get("dailycs2_max_videos") or 1))
     fallback_hours = int(conf.get("dailycs2_fallback_hours") or 30)
     limit = int(conf.get("news_items") or 10)
-    key = _deepseek_key(str(conf.get("summary_api_key") or ""))
     api_base = str(conf.get("summary_api_base") or DEFAULT_API_BASE)
+    key = _deepseek_key(str(conf.get("summary_api_key") or ""), api_base)
     model = str(conf.get("summary_model") or DEFAULT_MODEL)
 
     result: dict = {
