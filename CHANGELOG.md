@@ -1,5 +1,10 @@
 # 更新日志
 
+## v1.1.2
+
+- 安全修复：`summary_api_key` 留空时只复用精确匹配的 DeepSeek 官方供应商（provider 含 deepseek 且 api_base 为 api.deepseek.com），不再拿 provider_sources 的第一条 key。
+- 安全修复：`bili_cookie` 留空时只匿名访问，不再读取 `astrbot_plugin_bilibili_ai_bot` 的私有凭据文件。
+
 ## v1.1.1
 
 - 插件更名为 astrbot_plugin_dailycs2_news（显示名「QQ机器人每日CS2资讯」），聚焦每日CS2 资讯。
