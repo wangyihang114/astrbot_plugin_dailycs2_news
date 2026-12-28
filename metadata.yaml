@@ -1,6 +1,6 @@
 name: astrbot_plugin_dailycs2_news
 author: wangyihang114
-version: "1.1.1"
+version: "1.1.2"
 desc: >-
   QQ 机器人每日 CS2 资讯：每天从 B 站 UP 主「每日CS2」当天视频提取文案（官方字幕或 OCR 烧录字幕），
   用 DeepSeek 总结成 CS2 资讯并定时推送到 QQ 群；另附免 API key 的 /搜 联网搜索与 /网页 抓正文。
