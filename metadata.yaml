@@ -1,20 +1,20 @@
-name: astrbot_plugin_niko_web
+name: astrbot_plugin_dailycs2_news
 author: wangyihang114
-version: "1.1.0"
+version: "1.1.1"
 desc: >-
-  免 API key 的联网查询与每日 CS 资讯：/搜 关键词 走 Bing RSS 取结果、/网页 抓正文，
-  全程本地拼接不消耗模型 token；/资讯 每天从 B 站 UP「每日CS2」当天视频提取文案
-  （官方字幕或 OCR 烧录字幕）并用 DeepSeek 总结成 CS 资讯，支持查指定日期和定时推送。
-display_name: NiKo 联网
-short_desc: 免 key 联网搜索 + 每日CS2 视频资讯总结推送
-repo: https://github.com/wangyihang114/astrbot_plugin_niko_web
+  QQ 机器人每日 CS2 资讯：每天从 B 站 UP 主「每日CS2」当天视频提取文案（官方字幕或 OCR 烧录字幕），
+  用 DeepSeek 总结成 CS2 资讯并定时推送到 QQ 群；另附免 API key 的 /搜 联网搜索与 /网页 抓正文。
+display_name: QQ机器人每日CS2资讯
+short_desc: 每日CS2 当天视频字幕 → 总结 → QQ 推送
+repo: https://github.com/wangyihang114/astrbot_plugin_dailycs2_news
 category: utility
 tags:
-  - 搜索
-  - 资讯
   - CS2
   - 每日CS2
+  - 资讯
+  - 搜索
   - 联网
+  - QQ机器人
 social_link: https://github.com/wangyihang114
 astrbot_version: ">=4.16,<5"
 help: |
