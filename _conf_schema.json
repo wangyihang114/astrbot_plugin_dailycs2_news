@@ -1,0 +1,72 @@
+{
+  "news_sync_hour": {
+    "description": "每天几点同步 CS 资讯（0-23）",
+    "type": "int",
+    "default": 12
+  },
+  "news_sync_minute": {
+    "description": "同步的分钟（0-59）",
+    "type": "int",
+    "default": 0
+  },
+  "news_items": {
+    "description": "一次保留多少条资讯",
+    "type": "int",
+    "default": 10
+  },
+  "news_push_targets": {
+    "description": "同步后要主动推送的会话，逗号分隔：g:群号 或 f:QQ号；留空就只存起来用 /资讯 查",
+    "type": "string",
+    "default": ""
+  },
+  "dailycs2_enabled": {
+    "description": "用 B站 UP「每日CS2」当天视频文案总结资讯（关掉则回退 RSS）",
+    "type": "bool",
+    "default": true
+  },
+  "dailycs2_mid": {
+    "description": "B站 UP 的 mid（默认 494669258 = 每日CS2）",
+    "type": "string",
+    "default": "494669258"
+  },
+  "dailycs2_max_videos": {
+    "description": "一天最多处理几条当天视频",
+    "type": "int",
+    "default": 1
+  },
+  "dailycs2_fallback_hours": {
+    "description": "当天没视频时，用最近多少小时内的视频兜底（0=不兜底）",
+    "type": "int",
+    "default": 30
+  },
+  "summary_model": {
+    "description": "总结用的 DeepSeek 模型",
+    "type": "string",
+    "default": "deepseek-flash"
+  },
+  "summary_api_base": {
+    "description": "总结用的 API 地址",
+    "type": "string",
+    "default": "https://api.deepseek.com/v1"
+  },
+  "summary_api_key": {
+    "description": "总结用的 API key（留空自动从 AstrBot 供应商配置里找）",
+    "type": "string",
+    "default": ""
+  },
+  "ffmpeg_path": {
+    "description": "ffmpeg.exe 路径（留空自动找）",
+    "type": "string",
+    "default": ""
+  },
+  "bili_cookie": {
+    "description": "B站 Cookie（登录态，用于抓每日CS2视频；留空则尝试读取 astrbot_plugin_bilibili_ai_bot 插件的配置）",
+    "type": "string",
+    "default": ""
+  },
+  "ocr_ps_path": {
+    "description": "OCR 的 PowerShell 脚本路径（留空用插件目录里的 ocr_win.ps1）",
+    "type": "string",
+    "default": ""
+  }
+}
