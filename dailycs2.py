@@ -465,7 +465,7 @@ def video_script_text(bvid: str, conf: dict | None = None) -> tuple[str, dict]:
         ocr_ps = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ocr_win.ps1")
     workdir = str(conf.get("work_dir") or "") or os.path.join(
         os.path.expanduser("~"), ".astrbot", "data", "plugin_data",
-        "astrbot_plugin_niko_web", "work",
+        "astrbot_plugin_dailycs2_news", "work",
     )
     os.makedirs(workdir, exist_ok=True)
     mp4 = os.path.join(workdir, f"{bvid}.mp4")
