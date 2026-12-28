@@ -1,4 +1,4 @@
-# astrbot_plugin_niko_web
+# astrbot_plugin_dailycs2_news
 
 给 AstrBot 用的「免 API key 联网 + 每日 CS 资讯」插件：
 
@@ -28,17 +28,17 @@
 
 ## 安装
 
-1. 在 AstrBot 插件市场搜索 **NiKo 联网**，或直接填仓库地址安装：
+1. 在 AstrBot 插件市场搜索 **QQ机器人每日CS2资讯**，或直接填仓库地址安装：
 
    ```text
-   https://github.com/wangyihang114/astrbot_plugin_niko_web
+   https://github.com/wangyihang114/astrbot_plugin_dailycs2_news
    ```
 
 2. 或在 AstrBot 的 `data/plugins/` 下克隆本仓库后重载插件。
 
 ## 配置
 
-在 AstrBot 仪表盘 → 插件 → NiKo 联网 → 配置 中修改（对应 `_conf_schema.json`）：
+在 AstrBot 仪表盘 → 插件 → QQ机器人每日CS2资讯 → 配置 中修改（对应 `_conf_schema.json`）：
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
@@ -62,7 +62,7 @@
 2. `player/wbi/v2` 查官方字幕；没有字幕就下载低清视频（`qn=32`），用 ffmpeg 每秒截一帧，
    裁出底部字幕区域，把连续相同的帧去重后拼页，一次 PowerShell 调 Windows OCR 识别。
 3. 把识别出的字幕（允许有错字，模型按 CS2 常识还原）交给 DeepSeek 整理成 JSON 资讯条目。
-4. 落盘到 `plugin_data/astrbot_plugin_niko_web/cs_news.json`（指定日期的历史存到
+4. 落盘到 `plugin_data/astrbot_plugin_dailycs2_news/cs_news.json`（指定日期的历史存到
    `news_history/<日期>.json`），`/资讯` 直接渲染本地内容，不重复消耗模型 token。
 
 ## 注意
