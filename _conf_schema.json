@@ -50,7 +50,7 @@
     "default": "https://api.deepseek.com/v1"
   },
   "summary_api_key": {
-    "description": "总结用的 API key（留空自动从 AstrBot 供应商配置里找）",
+    "description": "总结用的 API key。留空时仅当 AstrBot 里配置了精确匹配的 DeepSeek 官方供应商（api.deepseek.com）才复用它的 key；不会把其它供应商的密钥发给 DeepSeek。",
     "type": "string",
     "default": ""
   },
@@ -60,7 +60,7 @@
     "default": ""
   },
   "bili_cookie": {
-    "description": "B站 Cookie（登录态，用于抓每日CS2视频；留空则尝试读取 astrbot_plugin_bilibili_ai_bot 插件的配置）",
+    "description": "B站 Cookie（登录态，可选）。仅用于本插件抓取「每日CS2」视频；留空则匿名访问，不读取其它插件或全局配置里的凭据。",
     "type": "string",
     "default": ""
   },
